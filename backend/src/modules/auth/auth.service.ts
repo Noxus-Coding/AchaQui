@@ -3,7 +3,11 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 
 import { prisma } from "../../lib/prisma.js";
-import type { RegisterDTO, LoginDTO } from "./auth.schemas.js";
+import type {
+  RegisterDTO,
+  LoginDTO,
+  AtualizarUsuarioDTO,
+} from "./auth.schemas.js";
 
 const ACCESS_TOKEN_EXPIRATION = 900;
 
@@ -85,3 +89,50 @@ export async function login(data: LoginDTO) {
     expiresIn: ACCESS_TOKEN_EXPIRATION,
   };
 }
+
+
+export async function atualizarUsuario(
+  usuarioId: string,
+  data: AtualizarUsuarioDTO
+) {
+  if (Object.keys(data).length === 0) {
+    throw new Error("DADOS_ATUALIZACAO_INVALIDOS");
+  }
+
+  if (data.email !== undefined) {
+    const usuarioComEmail = await prisma.usuario.findUnique({
+      where: { email: data.email },
+      select: { id: true },
+    });
+
+    if (usuarioComEmail && usuarioComEmail.id !== usuarioId) {
+      throw new Error("EMAIL_JA_CADASTRADO");
+    }
+  }
+
+  const usuario = await prisma.usuario.update({
+    where: { id: usuarioId },
+    data: {
+      ...(data.nome !== undefined && { nome: data.nome }),
+      ...(data.email !== undefined && { email: data.email }),
+      ...(data.whatsapp !== undefined && {
+        whatsapp: data.whatsapp,
+      }),
+      ...(data.cidade !== undefined && {
+        cidade: data.cidade,
+      }),
+    },
+    select: {
+      id: true,
+      nome: true,
+      email: true,
+      whatsapp: true,
+      cidade: true,
+      criadoEm: true,
+      atualizadoEm: true,
+    },
+  });
+
+  return usuario;
+}
+

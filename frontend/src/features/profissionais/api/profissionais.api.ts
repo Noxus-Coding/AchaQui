@@ -73,19 +73,25 @@ export async function criarPerfilProfissional(
   return data.perfil;
 }
 
+export type AtualizarPerfilProfissionalRequest =
+  Partial<CadastroProfissionalFormData>;
 
 export async function atualizarMeuPerfilProfissional(
-  dados: CadastroProfissionalFormData
+  dados: AtualizarPerfilProfissionalRequest
 ): Promise<Profissional> {
+  const payload = {
+    ...dados,
+    ...(dados.fotoUrl === "" && {
+      fotoUrl: undefined,
+    }),
+  };
+
   const { data } = await api.patch<{ perfil: Profissional }>(
     "/profissionais/me",
-    {
-      ...dados,
-      fotoUrl: dados.fotoUrl || null,
-      experiencia: dados.experiencia || null,
-    }
+    payload
   );
 
   return data.perfil;
 }
+
 

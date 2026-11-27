@@ -5,36 +5,46 @@ export const cadastroProfissionalSchema = z.object({
   nomeProfissional: z
     .string()
     .trim()
-    .min(2, "Informe o nome profissional.")
-    .max(120, "O nome deve ter no máximo 120 caracteres."),
+    .min(3, "O nome deve ter pelo menos 3 caracteres.")
+    .max(100, "O nome deve ter no máximo 100 caracteres."),
 
   descricao: z
     .string()
     .trim()
-    .min(10, "A descrição deve ter pelo menos 10 caracteres."),
+    .min(10, "A descrição deve ter pelo menos 10 caracteres.")
+    .max(1000, "A descrição deve ter no máximo 1000 caracteres."),
 
   whatsapp: z
     .string()
     .trim()
-    .regex(
-      /^[0-9()\s+-]{10,20}$/,
-      "Informe um número de WhatsApp válido."
-    ),
+    .min(10, "Informe um WhatsApp válido.")
+    .max(15, "O WhatsApp deve ter no máximo 15 caracteres."),
 
   bairro: z
     .string()
     .trim()
-    .min(2, "Informe seu bairro."),
+    .min(2, "Informe seu bairro.")
+    .max(100, "O bairro deve ter no máximo 100 caracteres."),
 
   fotoUrl: z
-    .union([z.url("Informe uma URL válida."), z.literal("")])
+    .union([
+      z.url("Informe uma URL válida."),
+      z.literal(""),
+    ])
     .optional(),
 
-  experiencia: z.string().trim().optional(),
+  experiencia: z
+    .string()
+    .trim()
+    .max(500, "A experiência deve ter no máximo 500 caracteres.")
+    .optional(),
 
   categoriaIds: z
     .array(z.uuid())
-    .min(1, "Selecione pelo menos uma categoria."),
+    .min(1, "Selecione pelo menos uma categoria.")
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "Não é permitido repetir categorias.",
+    }),
 });
 
 export type CadastroProfissionalFormData = z.infer<

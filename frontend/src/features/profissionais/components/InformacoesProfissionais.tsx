@@ -1,7 +1,7 @@
-
 import { useFormContext } from "react-hook-form";
 
 import type { CadastroProfissionalFormData } from "../schemas/cadastro-profissional.schema";
+import { FotoProfissionalUpload } from "./FotoProfissionalUpload";
 
 export function InformacoesProfissionais() {
   const {
@@ -18,6 +18,7 @@ export function InformacoesProfissionais() {
         <h2 className="text-lg font-semibold text-achaqui-text">
           Informações profissionais
         </h2>
+
         <p className="mt-1 text-sm text-achaqui-muted">
           Conte um pouco sobre você e os serviços que oferece.
         </p>
@@ -30,12 +31,14 @@ export function InformacoesProfissionais() {
         >
           Nome profissional *
         </label>
+
         <input
           id="nomeProfissional"
           {...register("nomeProfissional")}
           className={campo}
           placeholder="Ex.: João Carlos - Eletricista"
         />
+
         {errors.nomeProfissional && (
           <p className="mt-1 text-xs text-red-600">
             {errors.nomeProfissional.message}
@@ -50,6 +53,7 @@ export function InformacoesProfissionais() {
         >
           Descrição profissional *
         </label>
+
         <textarea
           id="descricao"
           {...register("descricao")}
@@ -57,6 +61,7 @@ export function InformacoesProfissionais() {
           className={campo}
           placeholder="Descreva os serviços que você oferece..."
         />
+
         {errors.descricao && (
           <p className="mt-1 text-xs text-red-600">
             {errors.descricao.message}
@@ -71,6 +76,7 @@ export function InformacoesProfissionais() {
         >
           Experiência profissional
         </label>
+
         <textarea
           id="experiencia"
           {...register("experiencia")}
@@ -78,28 +84,15 @@ export function InformacoesProfissionais() {
           className={campo}
           placeholder="Ex.: 5 anos de experiência em instalações elétricas."
         />
-      </div>
 
-      <div>
-        <label
-          htmlFor="fotoUrl"
-          className="mb-2 block text-sm font-medium"
-        >
-          URL da foto profissional
-        </label>
-        <input
-          id="fotoUrl"
-          type="url"
-          {...register("fotoUrl")}
-          className={campo}
-          placeholder="https://exemplo.com/foto.jpg"
-        />
-        {errors.fotoUrl && (
+        {errors.experiencia && (
           <p className="mt-1 text-xs text-red-600">
-            {errors.fotoUrl.message}
+            {errors.experiencia.message}
           </p>
         )}
       </div>
+
+      <FotoProfissionalUpload />
     </section>
   );
 }

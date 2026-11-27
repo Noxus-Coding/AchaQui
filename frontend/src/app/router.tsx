@@ -1,3 +1,4 @@
+
 import { createBrowserRouter } from "react-router-dom";
 
 import { HomePage } from "../pages/HomePage";
@@ -9,6 +10,7 @@ import { ProfissionaisPage } from "../features/profissionais/page/ProfissionaisP
 import { ProfissionalDetalhesPage } from "../features/profissionais/page/ProfissionalDetalhesPage";
 import { CadastroProfissionalPage } from "../features/profissionais/page/CadastroProfissionalPage";
 import { MeuPerfilPage } from "../features/perfil/pages/MeuPerfilPage";
+import { EditarProfissionalPage } from "../features/profissionais/page/EditarProfissionalPage";
 
 export const router = createBrowserRouter([
   {
@@ -39,12 +41,16 @@ export const router = createBrowserRouter([
         element: <DashboardPage />,
       },
       {
-        path:"/cadastro-profissional",
-        element: <CadastroProfissionalPage/>,
+        path: "/cadastro-profissional",
+        element: <CadastroProfissionalPage />,
+      },
+      {
+        path: "/profissional/editar",
+        element: <EditarProfissionalPage />,
       },
       {
         path: "/meu-perfil",
-        element: <MeuPerfilPage/>
+        element: <MeuPerfilPage />,
       },
     ],
   },

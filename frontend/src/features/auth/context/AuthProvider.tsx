@@ -6,6 +6,7 @@ import { AuthContext } from "./AuthContext";
 import { loginUser } from "../api/auth.api";
 import type { LoginRequest, Usuario } from "../api/auth.api";
 import { renovarSessao, encerrarSessao } from "../api/session.api";
+import { api } from "../../../lib/axios";
 import {
   setAccessToken,
   invalidarAutenticacao,
@@ -22,7 +23,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const versaoSessao = useRef(0);
 
-  
   useEffect(() => {
     return observarSessaoExpirada(() => {
       ++versaoSessao.current;
@@ -31,7 +31,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setCarregandoSessao(false);
     });
   }, []);
-
 
   function limparSessaoLocal() {
     invalidarAutenticacao();
@@ -63,20 +62,54 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  function atualizarUsuario(dados: Usuario) {
+    setUsuario((usuarioAtual) => {
+      if (!usuarioAtual || usuarioAtual.id !== dados.id) {
+        return usuarioAtual;
+      }
+
+      return {
+        ...usuarioAtual,
+        ...dados,
+      };
+    });
+  }
+
   useEffect(() => {
     let ativo = true;
     const versao = ++versaoSessao.current;
 
     async function recuperarSessao() {
       try {
+        // 1. Renova a sessão e recupera o access token.
         const response = await renovarSessao();
 
-        if (!ativo || versao !== versaoSessao.current) return;
+        if (!ativo || versao !== versaoSessao.current) {
+          return;
+        }
 
         setAccessToken(response.accessToken);
-        setUsuario(response.usuario);
-      } catch {
-        if (!ativo || versao !== versaoSessao.current) return;
+
+        // 2. Busca os dados completos do usuário.
+        const { data } = await api.get<{ usuario: Usuario }>(
+          "/auth/me"
+        );
+
+        if (!ativo || versao !== versaoSessao.current) {
+          return;
+        }
+
+        // 3. Restaura o estado com WhatsApp e cidade.
+        setUsuario(data.usuario);
+      } catch (error) {
+        if (!ativo || versao !== versaoSessao.current) {
+          return;
+        }
+
+        console.error(
+          "Não foi possível recuperar a sessão:",
+          error
+        );
 
         limparSessaoLocal();
       } finally {
@@ -101,6 +134,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         carregandoSessao,
         login,
         logout,
+        atualizarUsuario,
       }}
     >
       {children}
